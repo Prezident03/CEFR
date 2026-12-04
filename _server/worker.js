@@ -46,7 +46,8 @@ async function ensure(db) {
   ]);
   // keyingi versiyalarda qo'shilgan ustunlar (bor bo'lsa — xato beradi, e'tibor bermaymiz)
   for (const col of ["seen INTEGER DEFAULT 0", "exs INTEGER DEFAULT 0", "vip INTEGER DEFAULT 0", "gift INTEGER DEFAULT 0",
-    "notify INTEGER DEFAULT 1", "rday TEXT", "aiday TEXT", "aicnt INTEGER DEFAULT 0", "summary TEXT", "sumat INTEGER DEFAULT 0", "dday TEXT", "dcnt INTEGER DEFAULT 0"]) {
+    "notify INTEGER DEFAULT 1", "rday TEXT", "aiday TEXT", "aicnt INTEGER DEFAULT 0", "summary TEXT", "sumat INTEGER DEFAULT 0", "dday TEXT", "dcnt INTEGER DEFAULT 0",
+    "wk TEXT", "wkexs INTEGER DEFAULT 0", "pwkexs INTEGER DEFAULT 0", "wsent TEXT"]) {
     try { await db.prepare("ALTER TABLE users ADD COLUMN " + col).run(); } catch (e) {}
   }
   ready = true;
@@ -57,6 +58,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 function json(obj, status) { return new Response(JSON.stringify(obj), { status: status || 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, CORS) }); }
 function today(off) { return new Date(Date.now() + 5 * 3600e3 + (off || 0) * 86400e3).toISOString().slice(0, 10); } // Toshkent vaqti
 function weekStart() { const d = new Date(Date.now() + 5 * 3600e3); const wd = (d.getUTCDay() + 6) % 7; d.setUTCHours(0, 0, 0, 0); return d.getTime() - wd * 86400e3 - 5 * 3600e3; }
+function weekKey(off) { return new Date(weekStart() + 5 * 3600e3 + (off || 0) * 7 * 86400e3).toISOString().slice(0, 10); } // haftaning dushanbasi (Toshkent)
 function nm(u) { return [u.first_name, u.last_name].filter(Boolean).join(" ").slice(0, 60) || "Foydalanuvchi"; }
 function shortName(n) { const p = String(n || "").trim().split(/\s+/); return p[0] + (p[1] ? " " + p[1].charAt(0) + "." : ""); }
 function esc(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
@@ -186,7 +188,9 @@ async function api(path, req, env) {
 
   if (path === "/api/event") {
     let got = 0;
-    await db.prepare("UPDATE users SET exs = exs + 1, seen = ? WHERE id = ?").bind(Date.now(), id).run();
+    const wk = weekKey();
+    if (user.wk === wk) await db.prepare("UPDATE users SET exs = exs + 1, wkexs = wkexs + 1, seen = ? WHERE id = ?").bind(Date.now(), id).run();
+    else await db.prepare("UPDATE users SET exs = exs + 1, pwkexs = ?, wk = ?, wkexs = 1, seen = ? WHERE id = ?").bind(user.wk === weekKey(-1) ? user.wkexs || 0 : 0, wk, Date.now(), id).run();
     if (!user.active) {
       const r = await db.prepare("UPDATE users SET active = 1 WHERE id = ? AND active = 0").bind(id).run();
       if (r.meta && r.meta.changes && user.ref_by) {
@@ -248,7 +252,12 @@ async function api(path, req, env) {
     ).bind(ws).all();
     const all = await db.prepare("SELECT id, name, refs AS n FROM users WHERE refs > 0 ORDER BY refs DESC, id LIMIT 10").all();
     const map = list => (list.results || []).map(r => ({ name: shortName(r.name), n: r.n, me: r.id === id }));
-    return json({ week: map(rows), all: map(all) });
+    // haftaning eng ko'p mashq qilganlari
+    const wk = weekKey();
+    const ex = await db.prepare("SELECT id, name, wkexs AS n FROM users WHERE wk = ? AND wkexs > 0 ORDER BY wkexs DESC, seen DESC LIMIT 20").bind(wk).all();
+    const mine = user.wk === wk ? user.wkexs || 0 : 0;
+    const rank = mine ? ((await db.prepare("SELECT COUNT(*) n FROM users WHERE wk = ? AND wkexs > ?").bind(wk, mine).first()) || {}).n + 1 : null;
+    return json({ week: map(rows), all: map(all), ex: map(ex), myEx: mine, myRank: rank, wk });
   }
 
   return json({ error: "not_found" }, 404);
@@ -495,6 +504,38 @@ async function remind(env) {
     else if (r && (r.error_code === 403 || r.error_code === 400)) off.push(u.id);
   }
   // botni bloklaganlarga boshqa yubormaymiz
+  if (off.length) await db.prepare("UPDATE users SET notify = 0 WHERE id IN (" + off.map(() => "?").join(",") + ")").bind(...off).run();
+  return { sent, off: off.length, checked: list.length };
+}
+
+/* ---------- Haftalik natija xabari (yakshanba kechqurun) ---------- */
+function isSunday() { return new Date(Date.now() + 5 * 3600e3).getUTCDay() === 0; }
+async function digest(env) {
+  const db = env.DB, t = today(), wk = weekKey(), batch = Math.min(45, Number(env.REMIND_BATCH) || 40);
+  const rows = await db.prepare("SELECT * FROM users WHERE notify = 1 AND wk = ? AND wkexs > 0 AND (wsent IS NULL OR wsent <> ?) ORDER BY wkexs DESC LIMIT ?").bind(wk, t, batch).all();
+  const list = rows.results || [];
+  if (!list.length) return { sent: 0, checked: 0 };
+  await db.prepare("UPDATE users SET wsent = ?, rday = ? WHERE id IN (" + list.map(() => "?").join(",") + ")").bind(t, t, ...list.map(u => u.id)).run();
+  const all = (await db.prepare("SELECT wkexs FROM users WHERE wk = ? AND wkexs > 0 ORDER BY wkexs DESC").bind(wk).all()).results || [];
+  const rankOf = n => all.filter(r => r.wkexs > n).length + 1;
+  let sent = 0;
+  const off = [];
+  for (const u of list) {
+    let sum = {}; try { sum = JSON.parse(u.summary || "{}") || {}; } catch (e) {}
+    const name = esc(String(u.name || "").split(" ")[0] || "do'st"), n = u.wkexs, pn = u.pwkexs || 0;
+    const L = ["📊 <b>" + name + ", haftalik natijangiz</b>", "",
+      "✅ Bu hafta: <b>" + n + " ta mashq</b>" + (pn ? (n > pn ? " (o'tgan haftadan +" + (n - pn) + " 📈)" : n < pn ? " (o'tgan hafta " + pn + " ta edi)" : " (o'tgan haftadek)") : "")];
+    if (sum.week) L.push("⏱ Mashq vaqti: <b>" + sum.week + " daqiqa</b>");
+    if (sum.acc != null) L.push("🎯 O'rtacha natija: <b>" + sum.acc + "%</b>");
+    const streak = u.day === today() || u.day === today(-1) ? u.streak : 0;
+    if (streak > 1) L.push("🔥 Ketma-ket: <b>" + streak + " kun</b>");
+    L.push("🏆 Haftalik reytingda: <b>" + rankOf(n) + "-o'rin</b> (" + all.length + " kishi ichida)");
+    if (sum.weak && sum.weak.length) L.push("", "📕 Ko'proq ishlash kerak: <i>" + esc(sum.weak[0]) + "</i>");
+    L.push("", n >= 15 ? "Zo'r hafta! Shu sur'atda davom eting 💪" : "Keyingi hafta kuniga bitta mashq — imtihonda katta farq qiladi 🎯");
+    const r = await send(env, u.id, L.join("\n"), { reply_markup: { inline_keyboard: [[{ text: "📚 Mashq qilish", web_app: { url: env.APP_URL } }]] } });
+    if (r && r.ok) sent++;
+    else if (r && (r.error_code === 403 || r.error_code === 400)) off.push(u.id);
+  }
   if (off.length) await db.prepare("UPDATE users SET notify = 0 WHERE id IN (" + off.map(() => "?").join(",") + ")").bind(...off).run();
   return { sent, off: off.length, checked: list.length };
 }
@@ -767,7 +808,8 @@ export default {
   async scheduled(event, env, ctx) {
     if (!env.BOT_TOKEN || !env.DB) return;
     await ensure(env.DB);
-    ctx.waitUntil(remind(env));
+    // yakshanba: avval haftalik natija (bir ishga tushishda bittasi — subrequest cheklovi)
+    ctx.waitUntil((async () => { if (isSunday()) { const d = await digest(env); if (d.checked) return; } await remind(env); })());
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/";
@@ -797,6 +839,7 @@ export default {
       return new Response(r.img instanceof ArrayBuffer ? r.img : new Uint8Array(r.img), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" } });
     }
     if (path === "/remind" && url.searchParams.get("key") === (await hookSecret(env)).slice(0, 12)) return json(await remind(env));
+    if (path === "/digest" && url.searchParams.get("key") === (await hookSecret(env)).slice(0, 12)) return json(await digest(env));
     if (path === "/") return json({ ok: true, service: "CEFR Companion kalit serveri", ai: !!env.AI });
     return json({ error: "not_found" }, 404);
   }

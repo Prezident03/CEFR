@@ -1561,3 +1561,11 @@ a.dc-hit:hover{background:var(--surface2)}
 .m-weak.xt-home{border-left-color:#8e44ad}
 .m-weak.xt-home .m-weak-i{background:rgba(142,68,173,.12)}
 .m-weak.xt-home .m-ct small{color:#8e44ad}
+
+/* ---------- Reyting (.rt-*) ---------- */
+.rt-seg{grid-template-columns:repeat(2,1fr);margin:4px 0 12px}
+.rt-me{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.rt-me small{display:block;color:var(--text3);font-size:.78rem}
+.rt-me b{font-size:1.25rem}
+.rt-note{margin:4px 2px 12px}
+.m-top li b{white-space:nowrap}

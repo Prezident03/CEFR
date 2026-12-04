@@ -465,7 +465,8 @@
       ["mock", "c-r", "🎯", "To'liq mock", ar && ar.overall == null ? "Mock " + act + ": " + ar.done + "/" + ar.total : "4 bo'lim · 0–75 ball"],
       ["lugat", "c-w", "📚", "So'zlarim", nv ? (due ? due + " ta takrorlash" : nv + " so'z ✓") : "Bosilgan so'zlar"],
       ["duel", "c-l", "⚔️", "Bellashuv", "Do'st bilan · +1 🔑"],
-      ["ovoz", "c-s", "🎙", "Ovozli Speaking", "AI baholaydi"]
+      ["ovoz", "c-s", "🎙", "Ovozli Speaking", "AI baholaydi"],
+      ["reyting", "c-r", "🏆", "Reyting", "Haftaning eng faollari"]
     ];
     return '<div class="pro-tiles">' + T.map(function (t) { return '<a class="pro-tile ' + t[1] + '" href="#/' + t[0] + '"><span class="pro-te">' + t[2] + "</span><b>" + t[3] + "</b><small>" + t[4] + "</small>" + (t[0] === "lugat" && due ? '<i class="pro-badge">' + due + "</i>" : "") + "</a>"; }).join("") + "</div>";
   }
