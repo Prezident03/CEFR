@@ -197,7 +197,7 @@
     return '<div class="wrap">' + crumbs() +
       '<div class="hero" style="text-align:left;padding-top:6px"><h1>Writing</h1><p>Multilevel Master Writing kitobi asosida · nazariya, mashqlar va yozish amaliyoti</p></div>' +
       '<div class="ln-tip"><b>Imtihonda:</b> 1-topshiriq — berilgan vaziyat bo\'yicha <b>xat</b> (kamida 150 so\'z, ~20 daqiqa), 2-topshiriq — <b>insho</b> (~40 daqiqa). Avval mavzularni o\'qib mashqlarni bajaring, keyin "Yozish xonasi"da vaqt bilan yozib ko\'ring.</div>' +
-      '<div class="cards">' + cards + "</div></div>";
+      '<div class="cards">' + cards + (window.CEFR_WLEVEL ? window.CEFR_WLEVEL.card() : "") + "</div></div>";
   }
 
   /* ---------------- ro'yxatlar ---------------- */

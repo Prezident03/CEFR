@@ -1597,3 +1597,17 @@ a.dc-hit:hover{background:var(--surface2)}
 .gr-res b{font-size:1.1rem}
 .gr-res span{flex:1;min-width:160px;color:var(--text2);font-size:.9rem}
 .gr-res.ok b{color:var(--ok)} .gr-res.bad b{color:var(--bad)} .gr-res.mid b{color:var(--accent)}
+
+/* ---------- Writing darajalari (.wl-*) ---------- */
+.wl-tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wl-tbl table{border-collapse:collapse;min-width:560px;font-size:.84rem;line-height:1.4}
+.wl-tbl th,.wl-tbl td{border:1px solid var(--border);padding:8px;vertical-align:top;text-align:left}
+.wl-tbl thead th{background:var(--accent-soft);color:var(--accent);text-align:center}
+.wl-tbl tbody th{background:var(--surface2);white-space:nowrap}
+.wl-prompt p{margin:0;line-height:1.55}
+.wl-seg{margin:12px 0}
+.wl-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.wl-meta span{color:var(--text3);font-size:.85rem}
+.wl-text .wr-model{line-height:1.7}
+.wl-text mark,.wl-hint mark{background:rgba(232,113,42,.22);color:inherit;border-radius:4px;padding:0 2px}
+.wl-hint{font-size:.8rem;color:var(--text3);margin:8px 0 0}
