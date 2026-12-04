@@ -144,7 +144,9 @@
     if (r.overall != null) {
       h += '<section class="pro-result"><small>Umumiy natija</small><b>' + r.overall + '<i>/75</i></b><em>' + r.level + "</em>" +
         '<div class="pro-rsec">' + ORDER.map(function (o) { var x = r.secs[o[0]]; return '<span class="c-' + SECC[o[0]] + '"><small>' + SECN[o[0]] + "</small><b>" + x.score + "</b></span>"; }).join("") + "</div>" +
-        '<button class="m-btn light" data-p="mcard" data-n="' + N + '">📸 Natijani ulashish</button></section>';
+        '<button class="m-btn light" data-p="mcard" data-n="' + N + '">📸 Natijani ulashish</button></section>' +
+        (S && S.link ? '<section class="m-card pro-chal"><div><b>⚔️ Do\'stingizni chaqiring!</b><small>«Men ' + r.overall + "/75 oldim — sen-chi?» Do'stingiz havolangiz orqali kirsa, sizga <b>+3 🔑</b>, unga <b>+2 🔑</b>.</small></div>" +
+          '<button class="m-btn primary" data-p="mchal" data-n="' + N + '">📨 Chaqirish</button></section>' : "");
     }
     var nx = nextStep(N);
     if (nx) h += '<button class="m-btn primary wide" data-p="mgo" data-n="' + N + '">' + (r.done ? "▶ Davom ettirish (" + r.done + "/" + r.total + ")" : "▶ Mockni boshlash") + "</button>";
@@ -508,6 +510,10 @@
         if (a === "mgo") { var N = +b.dataset.n; openStep(N, nextStep(N).key); }
         if (a === "mstep") openStep(+b.dataset.n, b.dataset.k);
         if (a === "mreset") confirmBox("Mock natijalari o'chirilsinmi?", function (ok) { if (!ok) return; delete mstate()[b.dataset.n]; save(); rerender(); });
+        if (a === "mchal" && KS()) {
+          var rc = mres(+b.dataset.n);
+          openTg("https://t.me/share/url?url=" + encodeURIComponent(KS().link) + "&text=" + encodeURIComponent("🎯 Men Multilevel mock testida " + rc.overall + "/75 (" + rc.level + ") oldim! Sen qancha olasan? Kel, sinab ko'r — birinchi mock bepul 👇"));
+        }
         if (a === "mcard") { CARD = { data: cardMock(+b.dataset.n) }; go("#/karta"); }
         if (a === "csend") {
           if (!CARD || !CARD.img) return; CARD.busy = true; rerender();

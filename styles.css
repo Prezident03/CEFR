@@ -1569,3 +1569,8 @@ a.dc-hit:hover{background:var(--surface2)}
 .rt-me b{font-size:1.25rem}
 .rt-note{margin:4px 2px 12px}
 .m-top li b{white-space:nowrap}
+.pro-chal{display:flex;align-items:center;gap:12px;border:1px dashed var(--accent)}
+.pro-chal>div{flex:1;min-width:0}
+.pro-chal>div>b{display:block;margin-bottom:3px}
+.pro-chal small{color:var(--text2);font-size:.84rem;line-height:1.4}
+.pro-chal .m-btn{flex:none}
