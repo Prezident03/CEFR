@@ -98,7 +98,7 @@
       '<section class="m-hero"><div class="m-hero-l"><div class="m-streak"><span>🔥</span><b>' + (st.streak || 0) + "</b><small>kun<br>ketma-ket</small></div>" +
       '<div class="m-hstats"><span><b>' + mins(st.today) + "</b><small>bugun</small></span><span><b>" + (st.acc != null ? st.acc + "%" : "—") + "</b><small>o'rtacha</small></span></div></div>" +
       '<div class="m-hero-r">' + ring(pct, 92) + '<span class="m-ring-t"><b>' + pct + "%</b><small>" + st.done + "/" + st.totalEx + "</small></span></div></section>" +
-      cont + weakCard() +
+      cont + weakCard() + (window.CEFR_MIST ? window.CEFR_MIST.homeCard() : "") +
       (window.CEFR_PLAN ? '<div class="m-plan">' + window.CEFR_PLAN.homeCard() + "</div>" : "") +
       '<div class="m-h2"><h2>Bo\'limlar</h2><a href="#/mashq">Hammasi</a></div>' +
       '<div class="m-tiles">' + tiles + "</div>" +
@@ -112,7 +112,7 @@
     return '<div class="m-page"><header class="m-title"><h1>Mashqlar</h1>' + keyPill() + "</header>" +
       (window.CEFR_DICTUI ? '<a class="m-search" href="#/dict"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Lug\'atdan so\'z qidirish</span></a>' : "") +
       (K() ? '<p class="m-note">Har bir qismdagi dastlabki ' + K().free + " ta mashq bepul, qolganlari 🔑 kalit bilan ochiladi.</p>" : "") +
-      (window.CEFR_PRO ? window.CEFR_PRO.tilesHTML() : "") +
+      (window.CEFR_PRO ? window.CEFR_PRO.tilesHTML() : "") + (window.CEFR_MIST ? window.CEFR_MIST.homeCard() : "") +
       SEC.map(function (s) {
         var d = secs[s.id], p = d.total ? Math.round(d.done / d.total * 100) : 0;
         var chips = s.parts.filter(function (id) { return d.parts[id] && d.parts[id].total; }).map(function (id) {
@@ -373,7 +373,7 @@
   function tabOf(h) {
     var p = h.replace(/^#\/?/, "").split("/")[0];
     if (!p) return 0;
-    if (/^(mashq|reading|listening|writing|speaking|lugat|duel|mock|ovoz|qollanma)$/.test(p)) return 1;
+    if (/^(mashq|reading|listening|writing|speaking|lugat|duel|mock|ovoz|qollanma|xatolar)$/.test(p)) return 1;
     if (p === "guruh" || p === "karta") return 4;
     if (p === "reja") return 2;
     if (p === "stats") return 3;

@@ -842,7 +842,42 @@
   }
 
   /* ---------------- tashqi API ---------------- */
+  /* ---------- xatolar daftari uchun ---------- */
+  function mistakes() {
+    var out = [], P = st().progress, PN = { l1: 1, l2: 2, l3: 3, l4: 4, l5: 5, l6: 6 };
+    function lo(opts, L) { var o = opts && opts["ABC".indexOf(L)]; return L ? L + (o ? " — " + o : "") : "Javob tanlanmagan"; }
+    Object.keys(DATA).forEach(function (pt) {
+      if (!here(pt)) return;
+      DATA[pt].forEach(function (e) {
+        var pr = P[key(e.n, pt)]; if (!pr || !pr.done || !pr.user || !pr.user.some(function (x) { return String(x || "").trim(); })) return;
+        var u = pr.user, base = { part: pt, n: e.n, at: pr.at || 0, href: "#/listening/" + pt + "/" + e.n, title: "Listening " + PN[pt] + " · " + (e.title ? e.title : "Exercise " + e.n) };
+        e.items.forEach(function (it, i) {
+          var o = { id: "listening." + pt + "." + e.n + "." + i, i: i, why: it.why, ev: it.ev, uz: it.uz };
+          if (pt === "l2" || pt === "l6") {
+            if (grade(u[i], it) === "ok") return;
+            var ln = (e.lines || []).filter(function (l) { return l.t.indexOf("{" + (i + 1) + "}") >= 0; })[0];
+            o.kind = "gap"; o.q = ln ? ln.t.replace("{" + (i + 1) + "}", "[ ? ]").replace(/\{\d+\}/g, "___") : "";
+            o.your = String(u[i] || "").trim() || "Javob yozilmagan"; o.right = it.a.join(" / ");
+          } else if (pt === "l3" || pt === "l4") {
+            if (u[i] === it.a) return;
+            var ot = function (L) { if (!L) return "Javob tanlanmagan"; if (pt !== "l3") return L; var x = e.opts.filter(function (y) { return y.l === L; })[0]; return L + (x ? " — " + x.t : ""); };
+            o.kind = "pick"; if (pt === "l3") o.ctx = e.q;
+            o.q = pt === "l3" ? "Speaker " + (i + 1) + " — qaysi variant mos?" : "Xaritada: " + it.p + " qayerda?";
+            o.your = ot(u[i]); o.right = ot(it.a); if (pt === "l4") o.img = e.img;
+          } else {
+            if (u[i] === it.a) return;
+            o.kind = "pick"; o.q = it.q; o.your = lo(it.o, u[i]); o.right = lo(it.o, it.a);
+          }
+          for (var k in base) o[k] = base[k];
+          out.push(o);
+        });
+      });
+    });
+    return out;
+  }
+
   window.CEFR_LISTEN = {
+    mistakes: mistakes,
     render: function (parts, view) {
       if (parts.length === 1 || !DATA[parts[1]] || !DATA[parts[1]].length || !here(parts[1])) { view.innerHTML = viewSection(); return; }
       part = parts[1];

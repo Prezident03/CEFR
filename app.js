@@ -1535,6 +1535,7 @@
     if (auth && !auth.current()) { auth.renderLogin(view); window.scrollTo(0, 0); return; }
     if (window.CEFR_DICTUI && window.CEFR_DICTUI.route(parts, view)) { window.scrollTo(0, 0); return; }
     if (window.CEFR_GUIDE && window.CEFR_GUIDE.route(parts, view)) { window.scrollTo(0, 0); return; }
+    if (window.CEFR_MIST && window.CEFR_MIST.route(parts, view)) { window.scrollTo(0, 0); return; }
     if (window.CEFR_MOBILE && window.CEFR_MOBILE.route(parts, view)) { window.scrollTo(0, 0); return; }
     if (window.CEFR_KEY && window.CEFR_KEY.gate(parts, view)) { window.scrollTo(0, 0); return; }
 
@@ -1710,9 +1711,60 @@
     });
   }
 
+  /* ---------- xatolar daftari uchun: oxirgi urinishdagi noto'g'ri javoblar ---------- */
+  function cut(t, n) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; }
+  function gapSentence(n, k) {
+    var body = bodyOf(n).replace(/\s+/g, " "), mark = "{{" + k + "}}", at = body.indexOf(mark);
+    if (at < 0) return "";
+    var a = Math.max(body.lastIndexOf(". ", at), body.lastIndexOf("! ", at), body.lastIndexOf("? ", at)), b = body.slice(at).search(/[.!?](\s|$)/);
+    var sent = body.slice(a < 0 ? 0 : a + 2, b < 0 ? body.length : at + b + 1);
+    return cut(sent.replace(mark, "[ ? ]").replace(/\{\{\d+\}\}/g, "___"), 260);
+  }
+  function lt(opts, L) { var o = opts[String(L || "").charCodeAt(0) - 65]; return L ? L + (o ? " — " + o : "") : "Javob berilmagan"; }
+  function readingMistakes() {
+    var out = [], P = state.progress;
+    function add(part, n, i, o) { var pr = P["reading." + part + "." + n]; o.id = "reading." + part + "." + n + "." + i; o.part = part; o.n = n; o.i = i; o.at = pr.at || 0; o.href = "#/reading/" + part + "/" + n; out.push(o); }
+    function each(part, fn) { Object.keys(P).forEach(function (k) { var m = k.match(new RegExp("^reading\\." + part + "\\.(\\d+)$")); if (m && P[k] && P[k].done && P[k].user && P[k].user.some(function (x) { return String(x || "").trim(); })) fn(+m[1], P[k].user); }); }
+    each("p1", function (n, u) {
+      var it = byNo[n]; if (!it) return;
+      it.answers.forEach(function (ans, i) { if (!isCorrect(u[i], ans)) add("p1", n, i, { kind: "gap", title: "Part 1 · Mashq " + n, q: gapSentence(n, i + 1), your: String(u[i] || "").trim() || "Javob yozilmagan", right: String(ans).split("/").join(" / ") }); });
+    });
+    each("p2", function (n, u) {
+      var it = p2ByNo[n]; if (!it) return;
+      var st = {}; (it.statements || []).forEach(function (x) { st[x[0]] = x[1]; });
+      it.texts.forEach(function (t, i) { if (u[i] !== t.answer) add("p2", n, i, { kind: "pick", title: "Part 2 · " + (it.title || "Mashq " + n), ctx: cut((t.title ? t.title + ". " : "") + t.body, 320), q: "Bu e'lon qaysi vaziyatga mos?", your: u[i] ? u[i] + " — " + (st[u[i]] || "") : "Javob tanlanmagan", right: t.answer + " — " + (st[t.answer] || ""), why: t.explanation }); });
+    });
+    each("p3", function (n, u) {
+      var it = p3ByNo[n]; if (!it) return;
+      var hd = {}; (it.headings || []).forEach(function (x) { hd[x[0]] = x[1]; });
+      it.paragraphs.forEach(function (pa, i) { if (u[i] !== pa.answer) add("p3", n, i, { kind: "pick", title: "Part 3 · " + (it.title || "Mashq " + n), ctx: cut(pa.body, 340), q: (i + 1) + "-paragrafga qaysi sarlavha mos?", your: u[i] ? u[i] + " — " + (hd[u[i]] || "") : "Javob tanlanmagan", right: pa.answer + " — " + (hd[pa.answer] || ""), why: pa.explanation, ev: pa.evidence }); });
+    });
+    each("p4", function (n, u) {
+      var it = p4ByNo[n]; if (!it) return;
+      var nq = it.questions.length, tf = P4_TF.map(function (x) { return x[1]; });
+      it.answers.forEach(function (ans, i) {
+        if (u[i] === ans) return;
+        var ex = (it.explain || [])[i] || {};
+        if (i < nq) add("p4", n, i, { kind: "pick", title: "Part 4 · " + (it.title || "Mashq " + n), q: it.questions[i].q, your: lt(it.questions[i].options, u[i]), right: lt(it.questions[i].options, ans), why: ex.why, ev: ex.evidence });
+        else add("p4", n, i, { kind: "pick", title: "Part 4 · " + (it.title || "Mashq " + n), q: "True / False / No Information: " + ((it.statements[i - nq] || {}).s || ""), your: lt(tf, u[i]), right: lt(tf, ans), why: ex.why, ev: ex.evidence });
+      });
+    });
+    each("p5", function (n, u) {
+      var it = p5ByNo[n]; if (!it) return;
+      var ng = it.gaps.length;
+      p5Answers(it).forEach(function (ans, i) {
+        if (p5IsRight(it, i, u[i])) return;
+        if (i < ng) add("p5", n, i, { kind: "gap", title: "Part 5 · " + (it.title || "Mashq " + n), q: it.gaps[i].text.replace("____", "[ ? ]"), your: p5AnswerText(it, i, u[i]), right: String(ans).split("/").join(" / ") });
+        else { var m = it.mcq[i - ng]; add("p5", n, i, { kind: "pick", title: "Part 5 · " + (it.title || "Mashq " + n), q: m.q, your: p5AnswerText(it, i, u[i]), right: lt(m.options, ans), why: m.explanation, ev: m.evidence }); }
+      });
+    });
+    return out;
+  }
+
   window.addEventListener("hashchange", render);
   window.CEFR_APP = {
     render: render,
+    mistakes: readingMistakes,
     getState: function () { return state; },
     setState: function (s) { state = (s && s.progress) ? s : { progress: {}, history: [] }; if (!state.history) state.history = []; },
     legacyState: function () { try { var s = JSON.parse(localStorage.getItem(LS_KEY)); return s && s.progress ? s : null; } catch (e) { return null; } },
