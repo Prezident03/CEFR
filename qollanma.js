@@ -51,9 +51,8 @@
   }
   function viewGuide(pid) {
     var g = G.g[pid]; if (!g) return viewHub();
-    var S = G.sections.filter(function (x) { return x.id === g.sec; })[0], c = SECC[g.sec];
-    var idx = S.parts.indexOf(pid), prev = S.parts[idx - 1], next = S.parts[idx + 1];
-    var h = '<div class="wrap gd-wrap"><div class="crumbs"><a href="#/">Bosh sahifa</a> <span>/</span> <a href="#/qollanma">Qo\'llanmalar</a> <span>/</span> ' + esc(secName(g.sec) + " " + g.no) + "</div>" +
+    var c = SECC[g.sec];
+    var h = '<div class="wrap gd-wrap"><div class="crumbs"><a href="#/' + g.sec + '">' + esc(secName(g.sec)) + '</a> <span>/</span> <a href="' + g.list + '">' + esc(g.no) + "</a> <span>/</span> Qo'llanma</div>" +
       '<header class="gd-head c-' + c + '"><span class="gd-hi">' + ic(g.sec) + '</span><div><small>' + esc(secName(g.sec) + " · " + g.no) + "</small><h1>" + esc(g.title) + "</h1></div></header>" +
       '<div class="gd-chips c-' + c + '">' + g.chips.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
       '<section class="gd-box"><h2>🎯 Nima so\'raladi?</h2><p>' + g.what + "</p></section>" +
@@ -67,7 +66,7 @@
     if (g.tip) h += '<div class="gd-tip">⏱ <b>Vaqt maslahati:</b> ' + esc(g.tip) + "</div>";
     if (g.more) h += '<p class="gd-more">📚 ' + esc(g.more) + ' <a href="' + g.list + '">Ochish →</a></p>';
     h += '<div class="gd-cta"><a class="btn primary gd-go" href="' + g.go + '" data-seen="' + pid + '">Mashqni boshlash →</a><a class="btn ghost" href="' + g.list + '" data-seen="' + pid + '">Barcha mashqlar</a></div>' +
-      '<div class="gd-nav">' + (prev ? '<a href="#/qollanma/' + prev + '">← ' + esc(G.g[prev].no) + "</a>" : "<span></span>") + '<a href="#/qollanma">Barcha qo\'llanmalar</a>' + (next ? '<a href="#/qollanma/' + next + '">' + esc(G.g[next].no) + " →</a>" : "<span></span>") + "</div></div>";
+      "</div>";
     return h;
   }
   function wire(view, pid) {
@@ -100,33 +99,18 @@
   /* ---------- part sahifalaridagi banner ---------- */
   function partFromHash() {
     var p = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-    if (p.length === 2 && ((p[0] === "reading" && /^p[1-5]$/.test(p[1])) || (p[0] === "listening" && /^l[1-6]$/.test(p[1])) || (p[0] === "writing" && /^w[12]$/.test(p[1])) || (p[0] === "speaking" && /^s[1-4]$/.test(p[1])))) return { part: p[1] };
-    if (p.length === 1 && /^(reading|listening|writing|speaking)$/.test(p[0])) return { sec: p[0] };
+    if (p.length === 2 && ((p[0] === "reading" && /^p[1-5]$/.test(p[1])) || (p[0] === "listening" && /^l[1-6]$/.test(p[1])) || (p[0] === "writing" && /^w[12]$/.test(p[1])) || (p[0] === "speaking" && /^s[1-4]$/.test(p[1])))) return p[1];
     return null;
   }
+  // Qo'llanma faqat o'z partining sahifasida chiqadi (bosh sahifa va bo'lim sahifalarida umumiy banner yo'q)
   function banner() {
     var v = document.getElementById("view"); if (!v || v.querySelector(".gd-banner")) return;
-    var h0 = location.hash.replace(/^#\/?/, "");
-    if (h0 === "" || h0 === "mashq") {
-      var anchor = h0 === "" ? (v.querySelector(".m-h2") || v.querySelector(".cards")) : (v.querySelector(".pro-tiles") || v.querySelector(".m-sec"));
-      if (!anchor) return;
-      var hb = document.createElement("a"); hb.className = "gd-banner hub"; hb.href = "#/qollanma";
-      var n = Object.keys(seen()).length, t = Object.keys(G.g).length;
-      hb.innerHTML = "<span>📘</span><span><b>Qo'llanmalar — har bir part qanday ishlanadi</b><small>" + (n ? n + " / " + t + " o'qilgan" : "Reading, Listening, Writing, Speaking: format, usul, namunalar") + "</small></span><i>→</i>";
-      anchor.parentNode.insertBefore(hb, anchor); return;
-    }
-    var x = partFromHash(); if (!x) return;
+    var pid = partFromHash(), g = pid && G.g[pid]; if (!g) return;
     var host = v.querySelector(".part-head") || v.querySelector(".hero") || v.querySelector(".crumbs");
     if (!host) return;
-    var b = document.createElement("a"); b.className = "gd-banner";
-    if (x.part) {
-      var g = G.g[x.part]; if (!g) return;
-      var ok = !!seen()[x.part];
-      b.href = "#/qollanma/" + x.part; if (!ok) b.classList.add("new");
-      b.innerHTML = "<span>📘</span><span><b>" + (ok ? "Qo'llanmani qayta ko'rish" : "Bu part qanday ishlanadi?") + "</b><small>" + (ok ? esc(g.no) + " · format, usul, tuzoqlar" : "Mashqdan oldin 3 daqiqalik qo'llanma: format, qadamlar, namuna") + "</small></span><i>→</i>";
-    } else {
-      b.href = "#/qollanma"; b.innerHTML = "<span>📘</span><span><b>" + secName(x.sec) + " qo'llanmalari</b><small>Har bir part qanday ishlanadi — qadamma-qadam</small></span><i>→</i>";
-    }
+    var ok = !!seen()[pid], b = document.createElement("a");
+    b.className = "gd-banner" + (ok ? "" : " new"); b.href = "#/qollanma/" + pid;
+    b.innerHTML = "<span>📘</span><span><b>" + (ok ? "Qo'llanmani qayta ko'rish" : esc(g.no) + " qanday ishlanadi?") + "</b><small>" + (ok ? esc(g.no) + " · format, usul, tuzoqlar" : "Mashqdan oldin 3 daqiqalik qo'llanma: format, qadamlar, namuna") + "</small></span><i>→</i>";
     host.parentNode.insertBefore(b, host.nextSibling);
   }
   var bt = null;

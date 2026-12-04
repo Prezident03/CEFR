@@ -36,6 +36,7 @@
     if (p[0] === "kalit") return mob ? "#/profil" : "#/";
     if (p.length === 1 && /^(reading|listening|writing|speaking|lugat|duel|mock|ovoz|qollanma)$/.test(p[0])) return mob ? "#/mashq" : "#/";
     if (p.length === 1 && /^(guruh|karta)$/.test(p[0])) return mob ? "#/profil" : "#/";
+    if (p[0] === "qollanma" && p[1]) { var G = window.CEFR_GUIDES, g = G && G.g[p[1]]; return g ? g.list : "#/"; }
     if (p[0] === "speaking" && p[1] === "x") return "#/speaking/" + (!p[3] || p[3] === "all" ? "m" : p[3]);
     p.pop();
     if (p.length === 1 && (p[0] === "reading" || p[0] === "listening")) return "#/" + p[0];
