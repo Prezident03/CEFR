@@ -69,6 +69,11 @@
   }
 
   /* ---------------- Bosh sahifa ---------------- */
+  function weakCard() {
+    var w = window.CEFR_STATS && window.CEFR_STATS.weak && window.CEFR_STATS.weak();
+    if (!w) return "";
+    return '<a class="m-weak" href="' + w.go + '"><span class="m-weak-i">🎯</span><span class="m-ct"><small>Zaif joyingiz · ' + esc(w.partName) + "</small><b>" + esc(w.name) + "</b><em>" + w.pct + "% to'g'ri — shu turdagi mashqlarni ko'paytiring</em></span>" + ic("chev", "m-chev") + "</a>";
+  }
   function viewHome() {
     var st = stats() || { today: 0, streak: 0, done: 0, totalEx: 0, log: [] };
     var pct = st.totalEx ? Math.round(st.done / st.totalEx * 100) : 0;
@@ -93,7 +98,7 @@
       '<section class="m-hero"><div class="m-hero-l"><div class="m-streak"><span>🔥</span><b>' + (st.streak || 0) + "</b><small>kun<br>ketma-ket</small></div>" +
       '<div class="m-hstats"><span><b>' + mins(st.today) + "</b><small>bugun</small></span><span><b>" + (st.acc != null ? st.acc + "%" : "—") + "</b><small>o'rtacha</small></span></div></div>" +
       '<div class="m-hero-r">' + ring(pct, 92) + '<span class="m-ring-t"><b>' + pct + "%</b><small>" + st.done + "/" + st.totalEx + "</small></span></div></section>" +
-      cont +
+      cont + weakCard() +
       (window.CEFR_PLAN ? '<div class="m-plan">' + window.CEFR_PLAN.homeCard() + "</div>" : "") +
       '<div class="m-h2"><h2>Bo\'limlar</h2><a href="#/mashq">Hammasi</a></div>' +
       '<div class="m-tiles">' + tiles + "</div>" +

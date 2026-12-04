@@ -134,7 +134,11 @@
     if (tg.busy[kind]) { tg.again[kind] = true; return; }
     var str = JSON.stringify(data[kind]), parts = [];
     for (var i = 0; i < str.length; i += TG_CHUNK) parts.push(str.slice(i, i + TG_CHUNK));
-    if (parts.length > 480) return; // xavfsizlik chegarasi (~1.8 MB)
+    if (parts.length > 480) { // ~1.8 MB dan oshdi: eski og'ir ma'lumotni ixchamlab, qayta urinamiz
+      if (kind === "state" && !tg.shrunk) { tg.shrunk = true; shrinkState(data.state); jset(localKey("state"), data.state); tgWrite(kind, true); }
+      return;
+    }
+    tg.shrunk = false;
     var old = tg.sent[kind] || [], jobs = [];
     parts.forEach(function (c, i) { if (old[i] !== c) jobs.push(tgCall("setItem", [kind + "_" + i, c])); });
     tg.busy[kind] = true;
@@ -153,6 +157,17 @@
       tg.busy[kind] = false;
       if (tg.again[kind]) { tg.again[kind] = false; tgWrite(kind, true); }
     });
+  }
+  // Telegram bulutiga sig'maganda: eski Writing urinishlari va AI tahlillarining tafsilotini olib tashlaymiz
+  // (ballar, darajalar va mashq natijalari saqlanib qoladi)
+  function shrinkState(s) {
+    if (!s) return;
+    var w = s.writing;
+    if (w && w.h) Object.keys(w.h).forEach(function (k) { var h = w.h[k]; if (h && h.length > 1) h.length = 1; });
+    if (w && w.d && s.progress) Object.keys(w.d).forEach(function (k) { if (w.h && w.h[k] && w.h[k][0] && w.d[k] && w.h[k][0].text === (w.d[k].text || "").trim()) delete w.d[k]; });
+    var sp = s.speaking;
+    if (sp) Object.keys(sp).forEach(function (k) { var v = sp[k]; if (v && v.ai && typeof v.ai === "object") v.ai = { level: v.ai.level, score: v.ai.score, overall: v.ai.overall }; });
+    if (s.history && s.history.length > 50) s.history.length = 50;
   }
   function startTg(u, cs) {
     tg.cs = cs;
@@ -840,7 +855,15 @@
   window.addEventListener("hashchange", function () { if (tipEl) tipEl.hidden = true; });
   window.addEventListener("scroll", function () { if (tipEl) tipEl.hidden = true; }, { passive: true });
 
-  window.CEFR_STATS = { render: render, homeStrip: homeStrip, compute: function () { return cur ? compute() : null; }, wireTips: wireTips };
+  // bosh sahifa uchun: eng zaif savol turi (kamida 8 ta savol, 75% dan past)
+  function weak() {
+    if (!cur) return null;
+    var c = compute(), w = c.skills.filter(function (k) { return k.t >= 8 && k.pct < 75; }).sort(function (a, b) { return a.pct - b.pct; })[0];
+    if (!w) return null;
+    var p = c.parts.filter(function (x) { return x.id === w.part; })[0];
+    return { name: w.name, part: w.part, partName: PART_NAMES[w.part], pct: w.pct, go: p ? nextIn(p.id, p.list) || base(p.id) : base(w.part) };
+  }
+  window.CEFR_STATS = { render: render, homeStrip: homeStrip, compute: function () { return cur ? compute() : null; }, wireTips: wireTips, weak: weak };
 
   init();
 })();

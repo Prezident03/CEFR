@@ -1092,6 +1092,9 @@ body.night .m-hero{background:radial-gradient(120% 140% at 100% 0%,#d9732c 0%,#a
 .m-cont{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
 .m-play{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);flex:none}
 .m-play .mi{fill:currentColor;stroke:none}
+.m-weak{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);border-left:4px solid #e0533d;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
+.m-weak-i{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(224,83,61,.12);font-size:1.35rem;flex:none}
+.m-weak .m-ct small{color:#e0533d}
 .m-ct{display:flex;flex-direction:column;flex:1;min-width:0}
 .m-ct small{font-size:.72rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .m-ct b{font-size:1rem}
