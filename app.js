@@ -1537,6 +1537,7 @@
     if (window.CEFR_GUIDE && window.CEFR_GUIDE.route(parts, view)) { window.scrollTo(0, 0); return; }
     if (window.CEFR_MIST && window.CEFR_MIST.route(parts, view)) { window.scrollTo(0, 0); return; }
     if (window.CEFR_RANK && window.CEFR_RANK.route(parts, view)) { window.scrollTo(0, 0); return; }
+    if (window.CEFR_GRAM && window.CEFR_GRAM.route(parts, view)) { window.scrollTo(0, 0); return; }
     if (window.CEFR_MOBILE && window.CEFR_MOBILE.route(parts, view)) { window.scrollTo(0, 0); return; }
     if (window.CEFR_KEY && window.CEFR_KEY.gate(parts, view)) { window.scrollTo(0, 0); return; }
 

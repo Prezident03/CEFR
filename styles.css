@@ -1574,3 +1574,26 @@ a.dc-hit:hover{background:var(--surface2)}
 .pro-chal>div>b{display:block;margin-bottom:3px}
 .pro-chal small{color:var(--text2);font-size:.84rem;line-height:1.4}
 .pro-chal .m-btn{flex:none}
+
+/* ---------- Grammatika (.gr-*) ---------- */
+.gr-h2{font-size:1.05rem;margin:18px 2px 8px;color:var(--text2)}
+.gr-list{display:flex;flex-direction:column;gap:8px}
+.gr-item{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:11px 13px;border-radius:14px;background:var(--surface);border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gr-item .gr-lv{grid-row:1/3;font-size:.7rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:5px 6px;min-width:44px;text-align:center}
+.gr-item b{font-size:.95rem}
+.gr-item em{font-style:normal;font-size:.78rem;color:var(--text3)}
+.gr-item.ok{border-left:4px solid var(--ok)} .gr-item.mid{border-left:4px solid var(--accent)} .gr-item.bad{border-left:4px solid var(--bad)}
+.gr-head small{color:var(--accent);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.gr-head h1{margin:4px 0 12px;font-size:1.5rem}
+.gr-rule{margin:0;padding-left:18px;line-height:1.6}
+.gr-rule li{margin-bottom:6px}
+.gr-ex{margin:0 0 10px;line-height:1.5}
+.gr-ex small{color:var(--text2)}
+.gr-q{padding:12px 0;border-top:1px solid var(--border)}
+.gr-q:first-of-type{border-top:0}
+.gr-qt{margin:0 0 8px;font-weight:600;line-height:1.5}
+.gr-qt>span{color:var(--text3);margin-right:2px}
+.gr-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface2)}
+.gr-res b{font-size:1.1rem}
+.gr-res span{flex:1;min-width:160px;color:var(--text2);font-size:.9rem}
+.gr-res.ok b{color:var(--ok)} .gr-res.bad b{color:var(--bad)} .gr-res.mid b{color:var(--accent)}

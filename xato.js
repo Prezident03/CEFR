@@ -17,6 +17,7 @@
     var list = [];
     try { if (window.CEFR_APP && window.CEFR_APP.mistakes) list = list.concat(window.CEFR_APP.mistakes()); } catch (e) {}
     try { if (window.CEFR_LISTEN && window.CEFR_LISTEN.mistakes) list = list.concat(window.CEFR_LISTEN.mistakes()); } catch (e) {}
+    try { if (window.CEFR_GRAM && window.CEFR_GRAM.mistakes) list = list.concat(window.CEFR_GRAM.mistakes()); } catch (e) {}
     var ok = okMap();
     list = list.filter(function (m) { return !(ok[m.id] && ok[m.id] >= m.at); });
     list.sort(function (a, b) { return b.at - a.at || (a.id < b.id ? -1 : 1); });
@@ -27,7 +28,8 @@
   var FILTERS = [
     { id: "all", name: "Hammasi", test: function () { return true; } },
     { id: "reading", name: "Reading", test: function (m) { return m.part.charAt(0) === "p"; } },
-    { id: "listening", name: "Listening", test: function (m) { return m.part.charAt(0) === "l"; } }
+    { id: "listening", name: "Listening", test: function (m) { return m.part.charAt(0) === "l"; } },
+    { id: "gram", name: "Grammatika", test: function (m) { return m.part === "gram"; } }
   ];
 
   function card(m) {
