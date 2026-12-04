@@ -1583,7 +1583,9 @@
       view.innerHTML = viewP5Exercise(curN);
       wireIf(wireP5Exercise);
     } else {
-      view.innerHTML = viewHome();
+      // noma'lum manzil — bosh sahifaga (eski ko'rinish chiqib qolmasin)
+      location.replace("#/");
+      return;
     }
     window.scrollTo(0, 0);
   }

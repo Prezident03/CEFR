@@ -126,14 +126,14 @@
     var m = run.m, h = "";
     var pn = { s1: "Part 1.1", s2: "Part 1.2", s3: "Part 2", s4: "Part 3" }[s.pid];
     h += '<div class="sp-pn">' + pn + (s.pid === "s1" || s.pid === "s2" ? " · Savol " + (s.i + 1) + " / 3" : "") + "</div>";
-    if (s.img && s.img.length) h += '<div class="sp-imgs">' + s.img.filter(Boolean).map(function (u) { return '<img src="' + esc(u) + '" alt="">'; }).join("") + "</div>";
+    if (s.img && s.img.length) h += '<div class="sp-imgs">' + s.img.filter(Boolean).map(function (u) { return '<img src="' + esc(u) + '" alt="" onerror="this.remove()">'; }).join("") + "</div>";
     if (s.q) h += '<div class="sp-q">' + esc(s.q) + "</div>";
     if (s.qs) h += '<ol class="sp-qs">' + s.qs.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ol>";
     if (s.table) h += tableHTML(s.table);
     return h;
   }
   function tableHTML(t) {
-    if (t.card && !(t.for && t.for.length)) return '<img class="sp-card" src="' + esc(t.card) + '" alt="">';
+    if (t.card && !(t.for && t.for.length)) return '<img class="sp-card" src="' + esc(t.card) + '" alt="" onerror="this.remove()">';
     return '<div class="sp-table"><div class="sp-topic">' + esc(t.topic) + '</div><div class="sp-cols"><div><b>FOR</b><ul>' + (t.for || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
       '</ul></div><div><b>AGAINST</b><ul>' + (t.against || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div></div>";
   }

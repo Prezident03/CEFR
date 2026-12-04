@@ -469,13 +469,21 @@ async function handleVoice(env, m) {
 
 /* ---------- Kunlik eslatmalar (Cron Trigger) ---------- */
 async function remind(env) {
-  const db = env.DB, t = today(), t0 = dayStart(0), batch = Number(env.REMIND_BATCH) || 40;
-  const rows = await db.prepare("SELECT * FROM users WHERE notify = 1 AND (rday IS NULL OR rday <> ?) AND COALESCE(seen, 0) < ? AND created < ? ORDER BY seen DESC LIMIT ?").bind(t, t0, t0, batch).all();
-  let sent = 0, off = 0;
-  for (const u of rows.results || []) {
+  const db = env.DB, t = today(), t0 = dayStart(0), batch = Math.min(45, Number(env.REMIND_BATCH) || 40);
+  // uzoq (8+ kun) kirmaganlarga — har 3 kunda bir marta: ular so'rovning o'zida chiqarib tashlanadi,
+  // aks holda har 10 daqiqada qayta tanlanib, boshqalarning navbatini egallab qolardi.
+  const rows = await db.prepare("SELECT * FROM users WHERE notify = 1 AND (rday IS NULL OR rday <> ?) AND COALESCE(seen, 0) < ? AND created < ?" +
+    " AND NOT (COALESCE(seen, 0) <= ? AND rday IS NOT NULL AND rday > ?) ORDER BY seen DESC LIMIT ?")
+    .bind(t, t0, t0, t0 - 8 * DAY, today(-3), batch).all();
+  const list = rows.results || [];
+  if (!list.length) return { sent: 0, off: 0, checked: 0 };
+  // avval belgilab qo'yamiz (bitta so'rov): xabar yuborish o'rtasida xato bo'lsa ham, keyingi safar takror yuborilmaydi.
+  // (Bepul tarifda bitta ishga tushishda D1 so'rovlari soni cheklangan — har foydalanuvchiga alohida UPDATE qilinmaydi.)
+  await db.prepare("UPDATE users SET rday = ? WHERE id IN (" + list.map(() => "?").join(",") + ")").bind(t, ...list.map(u => u.id)).run();
+  let sent = 0;
+  const off = [];
+  for (const u of list) {
     const since = u.seen ? Math.floor((t0 - u.seen) / DAY) : 99;
-    // uzoq vaqt kirmaganlarga har 3 kunda bir marta
-    if (since > 7 && u.rday && (Date.parse(t) - Date.parse(u.rday)) / DAY < 3) { await db.prepare("UPDATE users SET rday = ? WHERE id = ?").bind(u.rday, u.id).run(); continue; }
     const name = esc(String(u.name || "").split(" ")[0] || "do'st");
     let msg;
     if (u.day === today(-1) && u.streak > 0) msg = "🔥 " + name + ", <b>" + u.streak + " kunlik seriyangiz</b> bugun uzilib qolmasin!\nBitta mashq kifoya — 5 daqiqa ajrating 💪\n\n🎁 Har kuni kirganingiz uchun +1 🔑";
@@ -484,10 +492,11 @@ async function remind(env) {
     else msg = "👀 " + name + ", sizni sog'indik! Imtihon yaqinlashyapti — bugun bitta mashqdan boshlang.\n\n🎙 Yangi: /speaking — ovozli javobingizni AI baholaydi!";
     const r = await send(env, u.id, msg, { reply_markup: { inline_keyboard: [[{ text: "📚 Mashq qilish", web_app: { url: env.APP_URL } }]] } });
     if (r && r.ok) sent++;
-    else if (r && (r.error_code === 403 || r.error_code === 400)) { off++; await db.prepare("UPDATE users SET notify = 0 WHERE id = ?").bind(u.id).run(); }
-    await db.prepare("UPDATE users SET rday = ? WHERE id = ?").bind(t, u.id).run();
+    else if (r && (r.error_code === 403 || r.error_code === 400)) off.push(u.id);
   }
-  return { sent, off, checked: (rows.results || []).length };
+  // botni bloklaganlarga boshqa yubormaymiz
+  if (off.length) await db.prepare("UPDATE users SET notify = 0 WHERE id IN (" + off.map(() => "?").join(",") + ")").bind(...off).run();
+  return { sent, off: off.length, checked: list.length };
 }
 
 /* ---------- Guruhlar ---------- */
