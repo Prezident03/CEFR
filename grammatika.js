@@ -85,6 +85,14 @@
         var sc = scoreOf(t, r.cur);
         r.ans = r.cur.slice(); r.at = Date.now();
         r.best = r.best == null ? sc : Math.max(r.best, sc);
+        save(); paint(id);
+        if (window.CEFR_FX) setTimeout(function () {
+          window.CEFR_FX.show("gram", id, sc, t.q.length, {
+            analysis: function () { var x = document.querySelector(".gr-test"); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); },
+            reset: function () { var g2 = gst(); if (g2[id]) g2[id].cur = []; save(); paint(id); var x = document.querySelector(".gr-test"); if (x) x.scrollIntoView({ block: "start" }); }
+          });
+        }, 450);
+        return;
       }
       save(); paint(id);
     };

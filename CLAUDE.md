@@ -16,7 +16,7 @@ Ilova Telegram Mini App sifatida ishlaydi: **@cefruz14bot** → https://preziden
 
 ## Deploy
 1. **Sayt (frontend):** bu repo `main` branchi → GitHub Pages. `main`ga push qilinsa 1–2 daqiqada sayt yangilanadi.
-2. **Kesh (muhim!):** Telegram eski JS fayllarni keshlaydi. Har qanday `.js`/`.css` o'zgarganda `index.html` dagi **barcha** `?v=N` raqamlarini bittaga oshir (hozir `v=18`). `lugat.js` `dict_data.js` ni o'sha `?v` bilan dinamik yuklaydi.
+2. **Kesh (muhim!):** Telegram eski JS fayllarni keshlaydi. Har qanday `.js`/`.css` o'zgarganda `index.html` dagi **barcha** `?v=N` raqamlarini bittaga oshir (hozir `v=19`). `lugat.js` `dict_data.js` ni o'sha `?v` bilan dinamik yuklaydi.
 3. **Server (backend):** `_server/worker.js` — Cloudflare Worker (`cefr-bot.abdurasul1406z.workers.dev`). Uni git avtomatik deploy QILMAYDI. Worker o'zgarsa, foydalanuvchiga ayt: Cloudflare → Workers → cefr-bot → *Edit code* → faylni to'liq almashtir → *Deploy*; keyin `https://cefr-bot.abdurasul1406z.workers.dev/setup` ni bir marta och. D1 jadvallari kodning o'zida `CREATE TABLE IF NOT EXISTS`/`ALTER` orqali yaratiladi.
    - Cron (yakshanba): avval haftalik natija xabari (`digest`), qolgan kunlari eslatma (`remind`). Qo'lda: `/digest?key=…`, `/remind?key=…`.
    - Worker sozlamalari: `BOT_TOKEN` (Secret), `APP_URL`, `CHANNEL` (ixtiyoriy), `ADMIN_IDS` (ixtiyoriy), `REMIND_BATCH`; bindinglar: D1 → `DB`, Workers AI → `AI`; Cron: `*/10 13-16 * * *` (eslatmalar).
@@ -29,7 +29,7 @@ Framework yo'q: **vanilla JS SPA**, hash-routing (`#/reading/p2/3` va h.k.). Har
 ```
 tg.js → data.js, listening_data*.js, edition.js, tarjima.js, hisob.js, listening.js,
 writing_data.js, writing.js, speaking_data.js, speaking.js, qollanma_data.js, qollanma.js,
-lugat.js, reja.js, kalit_config.js, kalit.js, mobil.js, pro.js, xato.js, reyting.js, grammatika_data.js,
+lugat.js, reja.js, kalit_config.js, kalit.js, mobil.js, pro.js, tabrik.js, xato.js, reyting.js, grammatika_data.js,
 grammatika.js, writing_daraja.js, app.js (oxirida)
 ```
 
@@ -49,11 +49,12 @@ grammatika.js, writing_daraja.js, app.js (oxirida)
 | `kalit_config.js`, `kalit.js` | `CEFR_KEY` — kalit/referal tizimi, qulflangan mashqlar (`gate`), server API mijoz |
 | `mobil.js` | `CEFR_MOBILE` — mobil ilova ko'rinishi (5 tab: Asosiy, Mashqlar, Reja, Natijalar, Profil), profil, admin panel `#/admin` |
 | `pro.js` | `CEFR_PRO` — so'zlarim + kartochkalar (`#/lugat`), to'liq mock (`#/mock`), natija kartasi (`#/karta`), duel (`#/duel`), guruhlar (`#/guruh`), ovozli speaking (`#/ovoz`) |
+| `tabrik.js` | `CEFR_FX` — mashq tugagach tabrik ekrani (emoji, yulduz, konfetti; Tahlil / Qaytadan / Keyingi). `CEFR_TRACK.attempt` ni o'raydi; faqat p1–5, l1–6, w1–2 va grammatika. Mock qadamlari (`CEFR_PRO.inMock`), wx/sx/wt/speaking — tabriksiz |
 | `xato.js` | `CEFR_MIST` — xatolar daftari (`#/xatolar`): oxirgi urinishdagi noto'g'ri javoblar `progress[].user` dan hisoblanadi (`CEFR_APP.mistakes`, `CEFR_LISTEN.mistakes`, `CEFR_GRAM.mistakes`); "Tushundim" → `state.mist[id]` |
 | `reyting.js` | `CEFR_RANK` — haftalik reyting (`#/reyting`): mashqlar (`/api/top` → `ex`) va takliflar |
 | `grammatika_data.js`, `grammatika.js` | `CEFR_GRAMMAR`, `CEFR_GRAM` — grammatika (`#/grammatika/<id>`): 20 mavzu, qoida + 8 test; natija `state.gram` |
 | `writing_daraja.js` | `CEFR_WLEVEL` — bitta topshiriq B1/B2/C1 darajada (`#/writing/daraja/<id>`); Task 1 ≥150, Task 2 ≥250 so'z |
-| `styles.css` | Hamma uslublar. Prefikslar: `.m-*` mobil, `.a-*` admin, `.pro-*`, `.gd-*` qo'llanma, `.dc-*` lug'at, `.kq-*` kalit, `.sp-*` speaking, `.xt-*` xatolar, `.rt-*` reyting, `.gr-*` grammatika, `.wl-*` writing darajalari |
+| `styles.css` | Hamma uslublar. Prefikslar: `.m-*` mobil, `.a-*` admin, `.pro-*`, `.gd-*` qo'llanma, `.dc-*` lug'at, `.kq-*` kalit, `.sp-*` speaking, `.xt-*` xatolar, `.rt-*` reyting, `.gr-*` grammatika, `.wl-*` writing darajalari, `.fx-*` tabrik ekrani |
 | `_server/worker.js` | Cloudflare Worker + D1: foydalanuvchilar, kalitlar, referal, AI (Whisper + Llama), duel, guruh, eslatma (cron), admin API, bot buyruqlari |
 
 `render()` dagi hook tartibi (auth tekshiruvlaridan keyin): `CEFR_DICTUI.route → CEFR_GUIDE.route → CEFR_MIST → CEFR_RANK → CEFR_GRAM → CEFR_WLEVEL → CEFR_MOBILE.route → CEFR_KEY.gate` → keyin `app.js` ning o'z route'lari. Yangi sahifa qo'shish: o'z faylingda `route(parts, view)` yozib, `true` qaytar va shu zanjirga ula; `tg.js` dagi `parent()` ga orqaga yo'lini qo'sh.

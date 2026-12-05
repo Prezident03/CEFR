@@ -554,5 +554,6 @@
     setTimeout(function () { scheduleSync(); mockBar(); }, 2500);
     if (K()) K().onChange(function () { if (!lastSync) scheduleSync(); });
   });
-  window.CEFR_PRO = { route: route, tilesHTML: tilesHTML, profileHTML: profileHTML, voice: sendVoiceQ, mocks: mocks };
+  window.CEFR_PRO = { route: route, tilesHTML: tilesHTML, profileHTML: profileHTML, voice: sendVoiceQ, mocks: mocks,
+    inMock: function (part, n) { try { var N = st().mockActive, m = N && mocks()[N - 1]; return !!(m && m.steps.some(function (x) { return x.key === part + "." + n; })); } catch (e) { return false; } } };
 })();
